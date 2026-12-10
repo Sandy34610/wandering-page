@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拾頁｜Wandering Bookstore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4ecd9; --paper2:#ebdfc4; --ink:#2b2620; --ink2:#5c5650;
+  --green:#5b8a68; --deep:#3e6b50; --mustard:#e9b949; --red:#b5432f;
+  --sea:#86b6c6; --pink:#f2b8c0; --blue:#8fc0d8; --kraft:#d9b98a; --cream:#fffaf0;
+  --hand:"LXGW WenKai TC","Noto Serif TC",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--hand); color:var(--ink); line-height:1.8;
+  background-color:var(--paper);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.25 0 0 0 0 0.15 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+a{color:inherit}
+button{font-family:inherit;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ============ 開場：地方來信 ============ */
+#intro{
+  position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:28px;
+  background:inherit;background-color:var(--paper);
+  transition:opacity .9s ease, visibility .9s;
+}
+#intro.done{opacity:0;visibility:hidden;pointer-events:none}
+.envelope{
+  position:relative;width:min(520px,86vw);aspect-ratio:1.6;cursor:pointer;
+  transition:transform .45s ease-in-out, opacity .6s;
+  filter:drop-shadow(0 14px 18px rgba(60,40,20,.25));
+}
+.envelope.flip{transform:perspective(1200px) rotateY(90deg)}
+#intro.reading .envelope{opacity:.0;transform:translateY(40px) scale(.9)}
+.face{position:absolute;inset:0;border-radius:6px}
+/* 正面 */
+.front-face{background:var(--kraft);border:2px dashed rgba(90,60,30,.35);outline:8px solid var(--kraft)}
+.front-face .title{
+  position:absolute;left:10%;top:42%;font-size:clamp(28px,6vw,46px);font-weight:700;
+  letter-spacing:.3em;color:var(--ink);
+}
+.front-face .addr{position:absolute;left:10%;bottom:12%;font-size:clamp(11px,2.2vw,14px);color:var(--ink2);line-height:1.9}
+.front-face .addr span{display:block;border-bottom:1px solid rgba(43,38,32,.35);min-width:56%}
+.stamp{
+  position:absolute;top:9%;right:7%;width:19%;aspect-ratio:.8;
+  background:var(--cream);border:5px dotted var(--kraft);padding:4px;
+  transform:rotate(3deg);
+}
+.stamp .inner{width:100%;height:100%;background:var(--green);color:var(--cream);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(7px,1.4vw,10px);letter-spacing:.1em}
+.stamp svg{width:78%;height:auto}
+.postmark{position:absolute;top:4%;right:16%;width:44%;transform:rotate(-12deg);pointer-events:none;mix-blend-mode:multiply}
+/* 背面 */
+.back-face{display:none;perspective:1100px}
+.envelope.show-back .front-face{display:none}
+.envelope.show-back .back-face{display:block}
+.env-back{position:absolute;inset:0;background:#c9a674;border-radius:6px}
+.letter{
+  position:absolute;left:5%;right:5%;top:6%;height:88%;z-index:2;
+  background:var(--cream);border-radius:3px;padding:6% 8%;
+  transition:transform 1s cubic-bezier(.2,.8,.2,1);
+  background-image:repeating-linear-gradient(transparent 0 27px, rgba(91,138,104,.18) 27px 28px);
+}
+.letter h2{font-size:clamp(20px,4vw,30px);letter-spacing:.3em}
+.letter p{font-size:13px;color:var(--ink2)}
+.envelope.rise .letter{transform:translateY(-62%)}
+.pocket{position:absolute;inset:0;z-index:3;background:var(--kraft);border-radius:6px;
+  clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%)}
+.flap{position:absolute;left:0;right:0;top:0;height:60%;z-index:4;background:#d0ad79;
+  clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top center;
+  transition:transform .8s ease, z-index 0s .4s}
+.envelope.open .flap{transform:rotateX(180deg);z-index:1}
+.seal{position:absolute;left:50%;top:50%;width:22%;aspect-ratio:1;z-index:5;
+  transform:translate(-50%,-50%) rotate(-8deg);color:var(--red);transition:opacity .3s}
+.seal svg{width:100%;height:100%}
+.envelope.open .seal{opacity:0}
+.hint{font-size:15px;letter-spacing:.3em;color:var(--ink2);animation:blink 1.8s infinite}
+@keyframes blink{50%{opacity:.35}}
+#intro.started .hint{visibility:hidden}
+.skip{position:absolute;top:20px;right:24px;background:none;border:none;color:var(--ink2);font-size:14px;letter-spacing:.15em;text-decoration:underline}
+/* 展開的信 */
+.letter-card{
+  position:fixed;left:50%;top:50%;width:min(520px,90vw);max-height:86vh;overflow:auto;
+  transform:translate(-50%,-44%) rotate(-1deg);opacity:0;visibility:hidden;
+  transition:all .8s cubic-bezier(.2,.8,.2,1);
+  background:var(--cream);padding:42px 40px 34px;border-radius:4px;
+  box-shadow:0 20px 50px rgba(60,40,20,.25);
+  background-image:repeating-linear-gradient(transparent 0 33px, rgba(91,138,104,.18) 33px 34px);
+}
+#intro.reading .letter-card{opacity:1;visibility:visible;transform:translate(-50%,-50%) rotate(-1deg)}
+.letter-card h2{font-size:32px;letter-spacing:.35em;margin-bottom:10px}
+.letter-card p{margin:12px 0;font-size:16px}
+.letter-card .sign{text-align:right;margin-top:20px}
+.letter-card .mini-stamp{position:absolute;top:20px;right:24px;width:70px;color:var(--red);transform:rotate(10deg);opacity:.85}
+
+/* ============ 頁首 + 漢堡選單 ============ */
+header{
+  position:fixed;top:0;left:0;right:0;z-index:50;height:68px;
+  display:flex;align-items:center;justify-content:space-between;padding:0 20px;
+  background:rgba(244,236,217,.85);backdrop-filter:blur(6px);
+  border-bottom:1.5px solid rgba(43,38,32,.12);
+}
+.burger{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--ink);background:var(--cream);
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px}
+.burger span{display:block;width:20px;height:2px;background:var(--ink);transition:.3s}
+.burger.on span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burger.on span:nth-child(2){opacity:0}
+.burger.on span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;letter-spacing:.12em}
+.brand svg{width:40px;height:40px}
+.brand small{font-weight:400;font-size:12px;letter-spacing:.08em;color:var(--ink2)}
+.header-right{font-size:13px;letter-spacing:.2em;color:var(--ink2);text-decoration:none}
+.scrim{position:fixed;inset:0;background:rgba(43,38,32,.35);z-index:60;opacity:0;visibility:hidden;transition:.35s}
+.scrim.on{opacity:1;visibility:visible}
+.drawer{
+  position:fixed;top:0;left:0;bottom:0;width:min(400px,88vw);z-index:70;overflow:auto;
+  background:var(--paper);background-image:inherit;padding:28px 28px 40px;
+  transform:translateX(-102%);transition:transform .45s cubic-bezier(.2,.8,.2,1);
+  border-right:2px solid var(--ink);
+}
+.drawer.on{transform:none}
+.drawer-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.drawer-top svg{width:56px;height:56px}
+.drawer-close{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--ink);background:var(--cream);font-size:20px}
+.menu{list-style:none;border:1.5px solid var(--ink);border-radius:16px;background:var(--cream);overflow:hidden}
+.menu li+li{border-top:1px dashed rgba(43,38,32,.3)}
+.menu a{display:block;padding:16px 20px;text-decoration:none;transition:background .2s}
+.menu a:hover,.menu a.active{background:#f6e7bd}
+.menu b{font-size:19px;letter-spacing:.06em}
+.menu b i{font-style:normal;color:var(--green);margin-right:6px}
+.menu p{font-size:13px;color:var(--ink2);line-height:1.6;margin-top:2px}
+.drawer-foot{margin-top:22px;font-size:13px;color:var(--ink2)}
+
+/* ============ 頁面共通 ============ */
+main{padding-top:68px}
+.page{display:none;animation:fadeUp .6s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.wrap{max-width:1120px;margin:0 auto;padding:70px 24px}
+.sec-title{display:flex;align-items:baseline;gap:14px;margin-bottom:30px;flex-wrap:wrap}
+.sec-title h2{font-size:32px;letter-spacing:.15em}
+.sec-title span{font-size:15px;color:var(--green);letter-spacing:.1em}
+.btn{display:inline-block;padding:10px 22px;border:1.5px solid var(--ink);border-radius:999px;background:var(--mustard);
+  text-decoration:none;font-weight:700;letter-spacing:.1em;box-shadow:3px 3px 0 var(--ink);transition:.15s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn.ghost{background:var(--cream)}
+.placeholder{border:2px dashed rgba(43,38,32,.3);border-radius:12px;padding:18px;color:var(--ink2);font-size:14px;text-align:center}
+
+/* ============ 首頁 Hero 插畫 ============ */
+.hero{position:relative;height:calc(100vh - 68px);min-height:520px;overflow:hidden;border-bottom:2px solid var(--ink)}
+.hero-art{position:absolute;inset:0;width:100%;height:100%}
+.hero-text{position:absolute;top:9%;left:6%;max-width:540px;z-index:2}
+.hero-text h1{font-size:clamp(44px,8vw,86px);letter-spacing:.2em;line-height:1.1}
+.hero-text h1 small{display:block;font-size:clamp(16px,2.4vw,22px);letter-spacing:.12em;color:var(--green);margin-top:8px}
+.hero-text p{margin-top:14px;font-size:clamp(15px,2vw,18px)}
+.cloud{animation:drift 30s linear infinite}
+.cloud.c2{animation-duration:45s}
+@keyframes drift{from{transform:translateX(-120px)}to{transform:translateX(160px)}}
+.van-bob{animation:bob .6s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-3px)}}
+.speed{animation:speed .8s linear infinite}
+@keyframes speed{50%{opacity:.3}}
+.waves path{animation:wave 3s ease-in-out infinite alternate}
+@keyframes wave{to{transform:translateX(-14px)}}
+.spin{animation:spin 4s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* 理念卡片 */
+.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}
+.idea{background:var(--cream);border:1.5px solid var(--ink);border-radius:18px;padding:26px;box-shadow:5px 5px 0 var(--paper2)}
+.idea svg{width:84px;height:70px;margin-bottom:8px}
+.idea h3{font-size:21px;letter-spacing:.1em}
+.idea p{font-size:15px;color:var(--ink2)}
+
+/* 故事卡 */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:24px}
+.card{background:var(--cream);border:1.5px solid var(--ink);border-radius:14px;overflow:hidden;transition:.2s;text-decoration:none;display:block}
+.card:hover{transform:translateY(-4px) rotate(-.5deg);box-shadow:5px 6px 0 var(--ink)}
+.card .pic{height:150px;display:flex;align-items:center;justify-content:center;border-bottom:1.5px solid var(--ink)}
+.card .pic svg{width:110px;height:90px}
+.card .body{padding:16px 18px 20px}
+.tag{display:inline-block;font-size:12px;padding:1px 10px;border-radius:999px;border:1px solid var(--ink);background:var(--paper);margin-right:6px}
+.card h3{font-size:19px;margin:8px 0 4px;line-height:1.5}
+.card p{font-size:14px;color:var(--ink2)}
+.card .meta{font-size:12px;color:var(--green);margin-top:8px}
+
+/* 電子報 */
+.newsletter{display:grid;grid-template-columns:1.2fr 1fr;gap:0;border:1.5px solid var(--ink);border-radius:6px;background:var(--cream);overflow:hidden;
+  box-shadow:6px 6px 0 var(--paper2)}
+.newsletter .l{padding:34px;border-right:1.5px dashed var(--ink)}
+.newsletter .r{padding:34px;display:flex;flex-direction:column;justify-content:center;gap:12px;position:relative}
+.newsletter .r .lines span{display:block;border-bottom:1px solid rgba(43,38,32,.4);height:30px}
+.newsletter input{font-family:inherit;font-size:15px;padding:10px 14px;border:1.5px solid var(--ink);border-radius:999px;background:var(--paper)}
+.newsletter .stamp-s{position:absolute;top:16px;right:16px;width:62px;color:var(--red);opacity:.8;transform:rotate(12deg)}
+
+footer{border-top:2px solid var(--ink);padding:30px 24px;text-align:center;font-size:13px;color:var(--ink2)}
+footer button{background:none;border:none;text-decoration:underline;color:var(--ink2);font-size:13px}
+
+/* ============ 地方地圖 ============ */
+#page-map{background:var(--green);color:var(--cream);min-height:calc(100vh - 68px);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0.1 0 0 0 0 0.05 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.map-layout{position:relative;max-width:1180px;margin:0 auto;padding:30px 20px 60px;display:grid;grid-template-columns:1fr 120px;gap:10px}
+.map-svg{width:100%;height:auto;max-height:86vh;display:block}
+.map-hint{text-align:center;font-size:14px;letter-spacing:.2em;opacity:.85}
+.map-hint span{display:inline-block;border:1px solid var(--cream);border-radius:999px;padding:2px 16px}
+.vtitle{writing-mode:vertical-rl;font-size:clamp(48px,6vw,78px);font-weight:700;letter-spacing:.15em;justify-self:center;align-self:end;line-height:1}
+.vtitle small{font-size:15px;letter-spacing:.2em;margin-top:14px;opacity:.85}
+.leader{stroke:var(--cream);stroke-width:1.2;stroke-dasharray:3 4;opacity:.7}
+.dot{fill:var(--red);stroke:var(--cream);stroke-width:2}
+.place{cursor:pointer}
+.place .hit{fill:transparent}
+.place .ic{transform-box:fill-box;transform-origin:center;transition:transform .25s}
+.place:hover .ic,.place.sel .ic{transform:scale(1.18) rotate(-3deg)}
+.plabel{fill:var(--cream);font-size:13px;text-anchor:middle;letter-spacing:1px;font-family:var(--hand)}
+.place.island .plabel{fill:var(--ink)}
+.place-card{
+  position:absolute;right:150px;top:40px;width:min(330px,88vw);z-index:5;
+  background:var(--cream);color:var(--ink);border-radius:6px;padding:28px 26px 24px;
+  box-shadow:0 18px 40px rgba(0,0,0,.25);transform:translateY(16px) rotate(1deg);opacity:0;visibility:hidden;transition:.35s;
+  background-image:repeating-linear-gradient(transparent 0 29px, rgba(91,138,104,.18) 29px 30px);
+}
+.place-card.on{opacity:1;visibility:visible;transform:rotate(1deg)}
+.place-card .x{position:absolute;top:10px;right:12px;border:none;background:none;font-size:22px}
+.place-card h3{font-size:28px;letter-spacing:.2em}
+.place-card .en{color:var(--green);font-size:14px;margin-top:-4px}
+.place-card ul{list-style:none;margin:12px 0 18px}
+.place-card li{padding:6px 0;border-bottom:1px dashed rgba(43,38,32,.3);font-size:15px}
+.place-card li::before{content:"✦ ";color:var(--mustard)}
+.place-card .pm{position:absolute;top:16px;right:44px;width:58px;color:var(--red);opacity:.75;transform:rotate(-10deg)}
+
+/* ============ 故事資料庫 ============ */
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px}
+.filters button{padding:6px 18px;border-radius:999px;border:1.5px solid var(--ink);background:var(--cream);font-size:15px}
+.filters button.on{background:var(--ink);color:var(--cream)}
+
+/* ============ 思想接力 ============ */
+.relay{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:28px}
+.thought{background:var(--cream);padding:26px 24px 20px;border-radius:4px;position:relative;box-shadow:0 8px 18px rgba(60,40,20,.15);
+  background-image:repeating-linear-gradient(transparent 0 29px, rgba(181,67,47,.15) 29px 30px)}
+.thought:nth-child(3n+1){transform:rotate(-1.5deg)}
+.thought:nth-child(3n+2){transform:rotate(1.2deg)}
+.thought::before{content:"";position:absolute;top:-10px;left:50%;width:80px;height:22px;transform:translateX(-50%) rotate(-3deg);background:rgba(233,185,73,.7)}
+.thought q{font-size:18px;display:block;margin-bottom:12px}
+.thought .who{font-size:13px;color:var(--green);text-align:right}
+.relay-cta{margin-top:40px;text-align:center}
+
+/* ============ 關於我們 ============ */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.about-box{background:var(--cream);border:1.5px solid var(--ink);border-radius:16px;padding:28px}
+.about-box h3{font-size:22px;letter-spacing:.12em;margin-bottom:8px}
+.timeline{list-style:none;border-left:2px dashed var(--green);padding-left:18px}
+.timeline li{position:relative;margin-bottom:12px;font-size:15px}
+.timeline li::before{content:"";position:absolute;left:-25px;top:9px;width:12px;height:12px;border-radius:50%;background:var(--mustard);border:1.5px solid var(--ink)}
+
+@media (max-width:820px){
+  .newsletter{grid-template-columns:1fr}
+  .newsletter .l{border-right:none;border-bottom:1.5px dashed var(--ink)}
+  .about-grid{grid-template-columns:1fr}
+  .map-layout{grid-template-columns:1fr}
+  .vtitle{writing-mode:horizontal-tb;font-size:38px;justify-self:start;order:-1}
+  .vtitle small{display:block;margin-top:4px}
+  .place-card{position:fixed;left:50%;right:auto;top:auto;bottom:20px;transform:translateX(-50%) translateY(20px)}
+  .place-card.on{transform:translateX(-50%)}
+  .header-right{display:none}
+}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Serif+TC:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ===== 共用 SVG：Logo（依手稿重繪，之後可換成你的正式 logo） ===== -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="logo" viewBox="0 0 200 200">
+      <g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="100" cy="100" r="92" stroke-width="4"/>
+        <!-- 扌 -->
+        <path d="M24 98 H58"/>
+        <path d="M46 74 V148 C46 166 31 168 29 156 C27 145 46 136 64 122"/>
+        <!-- 書本小屋車 -->
+        <path d="M70 116 C68 128 70 140 72 150 L114 152 L124 116"/>
+        <path d="M92 104 L100 150"/>
+        <path d="M66 116 L92 80 L130 96 L122 120"/>
+        <path d="M70 120 L94 86 L126 101" stroke-width="2.5"/>
+        <!-- 頁 -->
+        <path d="M118 70 C134 72 150 68 160 62"/>
+        <path d="M128 88 C142 88 152 84 162 78"/>
+        <path d="M134 92 V136"/>
+        <path d="M134 94 C146 92 154 86 158 82 C156 102 156 120 166 134"/>
+        <path d="M140 110 L152 106 M140 124 L152 120"/>
+        <path d="M130 140 C144 140 152 136 160 132"/>
+        <path d="M142 144 C138 154 130 160 118 164"/>
+        <path d="M156 144 C164 150 170 150 176 146"/>
+      </g>
+      <path d="M124 80 C138 80 150 76 160 70" stroke="#e9b949" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round" fill="none"/>
+      <circle cx="84" cy="152" r="9" fill="currentColor"/><circle cx="84" cy="151" r="3" fill="#fffaf0"/>
+      <circle cx="108" cy="153" r="9" fill="currentColor"/><circle cx="108" cy="152" r="3" fill="#fffaf0"/>
+    </symbol>
+    <!-- 戳章：外圈文字 + 中間 logo -->
+    <symbol id="postmark-round" viewBox="0 0 120 120">
+      <path id="pmArc" d="M60 60 m-43 0 a43 43 0 1 1 86 0 a43 43 0 1 1 -86 0" fill="none"/>
+      <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="3"/>
+      <circle cx="60" cy="60" r="34" fill="none" stroke="currentColor" stroke-width="2"/>
+      <text font-size="11" fill="currentColor" letter-spacing="1.5" font-family="serif"><textPath href="#pmArc">WANDERING BOOKSTORE · 地方來信 ·</textPath></text>
+      <use href="#logo" x="30" y="30" width="60" height="60"/>
+    </symbol>
+    <pattern id="rice" width="16" height="12" patternUnits="userSpaceOnUse">
+      <path d="M4 11 l2 -6 M8 11 l0 -7 M12 11 l-2 -6" stroke="#5e8f45" stroke-width="1.4" stroke-linecap="round"/>
+    </pattern>
+    <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+  </defs>
+</svg>
+
+<!-- ================= 開場：信封動畫 ================= -->
+<div id="intro">
+  <button class="skip" id="skipBtn">略過 ›</button>
+
+  <div class="envelope" id="envelope" aria-label="點擊拆開信封">
+    <!-- 正面 -->
+    <div class="face front-face">
+      <div class="stamp"><div class="inner"><svg viewBox="0 0 200 200"><use href="#logo"/></svg>台灣 · 拾頁</div></div>
+      <svg class="postmark" viewBox="0 0 240 120" style="color:var(--red)">
+        <use href="#postmark-round" x="0" y="0" width="120" height="120"/>
+        <g fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M126 40 q12 -8 24 0 t24 0 t24 0 t24 0"/>
+          <path d="M126 60 q12 -8 24 0 t24 0 t24 0 t24 0"/>
+          <path d="M126 80 q12 -8 24 0 t24 0 t24 0 t24 0"/>
+        </g>
+      </svg>
+      <div class="title">地方來信</div>
+      <div class="addr">
+        <span>寄件人：拾頁｜Wandering Bookstore</span>
+        <span>收件人：正在閱讀的你</span>
+      </div>
+    </div>
+    <!-- 背面 -->
+    <div class="face back-face">
+      <div class="env-back"></div>
+      <div class="letter"><h2>地方來信</h2><p>來自台灣某個角落的一封信⋯⋯</p></div>
+      <div class="pocket"></div>
+      <div class="flap"></div>
+      <div class="seal"><svg viewBox="0 0 120 120"><use href="#postmark-round"/></svg></div>
+    </div>
+  </div>
+  <p class="hint">— 輕觸信封　拆開地方來信 —</p>
+
+  <div class="letter-card">
+    <svg class="mini-stamp" viewBox="0 0 120 120"><use href="#postmark-round"/></svg>
+    <h2>地方來信</h2>
+    <p>親愛的旅人：</p>
+    <p>我們是一間會移動的書屋。載著書，開過稻田、山路與海岸線，在每一個停下來的地方，交換一本書，也收下一段故事。</p>
+    <p>這裡收藏的，是土地上的人們寄來的信。</p>
+    <p class="sign">拾頁｜Wandering Bookstore　敬上</p>
+    <p style="text-align:center;margin-top:24px"><button class="btn" id="enterBtn">展信，走進拾頁 →</button></p>
+  </div>
+</div>
+
+<!-- ================= 頁首 ================= -->
+<header>
+  <button class="burger" id="burger" aria-label="開啟選單"><span></span><span></span><span></span></button>
+  <a class="brand" href="#home"><svg viewBox="0 0 200 200"><use href="#logo"/></svg><div>拾頁<br><small>Wandering Bookstore</small></div></a>
+  <a class="header-right" href="#map">地方地圖 →</a>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<nav class="drawer" id="drawer" aria-label="主選單">
+  <div class="drawer-top">
+    <svg viewBox="0 0 200 200"><use href="#logo"/></svg>
+    <button class="drawer-close" id="drawerClose" aria-label="關閉">×</button>
+  </div>
+  <ul class="menu">
+    <li><a href="#home" data-page="home"><b><i>01.</i>首頁｜Home</b><p>品牌理念、最新地方故事、最新一期電子報。</p></a></li>
+    <li><a href="#map" data-page="map"><b><i>02.</i>地方地圖｜Explore Taiwan</b><p>以台灣地圖呈現走訪過的地方，點選縣市就能閱讀當地故事。</p></a></li>
+    <li><a href="#stories" data-page="stories"><b><i>03.</i>故事資料庫｜Stories</b><p>依照人物、地方、產業、文化等分類瀏覽文章。</p></a></li>
+    <li><a href="#relay" data-page="relay"><b><i>04.</i>思想接力｜Thought Relay</b><p>分享經同意公開的思想卡內容，讓不同讀者的觀點彼此交流。</p></a></li>
+    <li><a href="#about" data-page="about"><b><i>05.</i>關於我們｜About</b><p>流浪書屋的理念、行動紀錄、合作方式與支持計畫。</p></a></li>
+  </ul>
+  <p class="drawer-foot">📮 hello@wandering-bookstore.tw（示意）<br>Instagram ／ Facebook（之後放連結）</p>
+</nav>
+
+<main>
+<!-- ================= 01 首頁 ================= -->
+<section class="page" id="page-home">
+  <div class="hero">
+    <svg class="hero-art" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <!-- 太陽、雲 -->
+      <circle cx="960" cy="120" r="50" fill="#e9b949" opacity=".9"/>
+      <g class="cloud"><ellipse cx="560" cy="110" rx="60" ry="16" fill="#fffaf0"/><ellipse cx="600" cy="96" rx="40" ry="20" fill="#fffaf0"/></g>
+      <g class="cloud c2"><ellipse cx="760" cy="70" rx="50" ry="14" fill="#fffaf0"/><ellipse cx="790" cy="58" rx="30" ry="16" fill="#fffaf0"/></g>
+      <!-- 白鷺鷥 -->
+      <g fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round">
+        <path d="M820 170 q8 -8 16 0 q8 -8 16 0"/><path d="M860 150 q6 -6 12 0 q6 -6 12 0"/><path d="M790 145 q5 -5 10 0 q5 -5 10 0"/>
+      </g>
+      <!-- 海 + 龜山島 -->
+      <rect x="740" y="316" width="460" height="244" fill="#86b6c6"/>
+      <path d="M1000 332 Q1022 300 1044 318 Q1062 284 1086 324 Q1100 328 1112 334Z" fill="#3e6b50"/>
+      <g class="waves" fill="none" stroke="#fffaf0" stroke-width="2.5" stroke-linecap="round">
+        <path d="M800 372 q15 -8 30 0 t30 0 t30 0"/><path d="M960 400 q15 -8 30 0 t30 0 t30 0"/><path d="M1080 366 q15 -8 30 0 t30 0"/>
+      </g>
+      <!-- 山 -->
+      <g filter="url(#rough)">
+        <path d="M0 320 L110 220 L190 270 L330 150 L450 250 L560 190 L700 280 L780 250 L870 330 V560 H0Z" fill="#a9c2a6"/>
+        <path d="M330 150 L350 172 L320 176Z M560 190 L576 206 L548 208Z" fill="#fffaf0" opacity=".8"/>
+        <path d="M0 350 Q140 250 300 320 Q430 370 560 300 Q680 240 830 340 L830 560 H0Z" fill="#6f9a78"/>
+      </g>
+      <!-- 三合院 -->
+      <g transform="translate(560 300)">
+        <rect x="0" y="0" width="80" height="26" fill="#d97b5c"/><path d="M-8 2 Q40 -14 88 2 L80 -6 Q40 -20 0 -6Z" fill="#b5432f"/>
+        <rect x="34" y="8" width="12" height="18" fill="#2b2620"/>
+        <rect x="-26" y="10" width="26" height="16" fill="#d97b5c"/><rect x="80" y="10" width="26" height="16" fill="#d97b5c"/>
+      </g>
+      <!-- 沙灘 + 檳榔樹 -->
+      <path d="M840 560 Q880 470 980 452 Q1100 440 1200 460 V560Z" fill="#ead9b0"/>
+      <g stroke-linecap="round" fill="none">
+        <path d="M1070 470 Q1066 420 1074 370" stroke="#8a5a3a" stroke-width="4"/>
+        <path d="M1074 370 q-24 -6 -36 10 M1074 370 q24 -8 34 8 M1074 370 q-10 -20 -24 -22 M1074 370 q10 -22 26 -20" stroke="#3e6b50" stroke-width="6"/>
+        <path d="M1130 466 Q1128 430 1134 396" stroke="#8a5a3a" stroke-width="4"/>
+        <path d="M1134 396 q-20 -4 -30 10 M1134 396 q20 -6 28 8 M1134 396 q-6 -18 -20 -18 M1134 396 q8 -18 22 -16" stroke="#3e6b50" stroke-width="6"/>
+      </g>
+      <!-- 稻田 -->
+      <path d="M0 400 Q200 372 430 394 L470 560 H0Z" fill="#b9d77f"/>
+      <path d="M0 400 Q200 372 430 394 L470 560 H0Z" fill="url(#rice)"/>
+      <path d="M430 394 Q570 380 720 402 L740 560 H470Z" fill="#9cc46a"/>
+      <path d="M430 394 Q570 380 720 402 L740 560 H470Z" fill="url(#rice)"/>
+      <path d="M0 455 Q220 436 450 452 Q600 462 730 454" stroke="#7aa651" stroke-width="5" fill="none"/>
+      <!-- 大樹下讀書的人 -->
+      <g transform="translate(90 330)">
+        <rect x="-4" y="20" width="8" height="50" fill="#8a5a3a"/>
+        <circle cx="0" cy="10" r="34" fill="#4f7a45"/><circle cx="-20" cy="24" r="20" fill="#5b8a68"/><circle cx="22" cy="22" r="20" fill="#5b8a68"/>
+        <circle cx="26" cy="54" r="6" fill="#e7b98f"/><path d="M20 60 h14 v14 h-14z" fill="#e9b949"/><rect x="18" y="64" width="12" height="8" fill="#f2b8c0"/>
+      </g>
+      <!-- 農夫 -->
+      <g transform="translate(250 404)">
+        <path d="M-22 0 L0 -15 L22 0Z" fill="#e9b949" stroke="#2b2620" stroke-width="2"/>
+        <circle cx="2" cy="6" r="7" fill="#e7b98f"/>
+        <path d="M-2 12 Q-18 20 -12 40 L8 40 Q14 24 6 12Z" fill="#5b7fa6"/>
+        <path d="M-10 40 L-12 58 M6 40 L8 58" stroke="#2b2620" stroke-width="4" stroke-linecap="round"/>
+        <path d="M-4 22 Q10 34 20 46" stroke="#e7b98f" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M20 46 l-3 9 M22 46 l3 9" stroke="#4f7a45" stroke-width="2"/>
+      </g>
+      <g transform="translate(380 410) scale(.75)">
+        <path d="M-22 0 L0 -15 L22 0Z" fill="#e9b949" stroke="#2b2620" stroke-width="2"/>
+        <circle cx="0" cy="6" r="7" fill="#e7b98f"/><path d="M-8 12 h16 v26 h-16z" fill="#b5432f"/>
+        <path d="M-6 38 v16 M6 38 v16" stroke="#2b2620" stroke-width="4"/>
+      </g>
+      <!-- 田裡的白鷺鷥 -->
+      <g transform="translate(160 470)"><ellipse rx="12" ry="6" fill="#fffaf0"/><path d="M8 -3 Q14 -18 20 -16" stroke="#fffaf0" stroke-width="3" fill="none"/><path d="M20 -16 l7 2" stroke="#e9b949" stroke-width="2"/><path d="M-2 6 v10 M3 6 v10" stroke="#2b2620" stroke-width="1.5"/></g>
+      <!-- 公路 -->
+      <path d="M-20 530 Q300 476 560 490 T1220 520" stroke="#5c5650" stroke-width="46" fill="none"/>
+      <path d="M-20 530 Q300 476 560 490 T1220 520" stroke="#e9b949" stroke-width="3" stroke-dasharray="18 14" fill="none"/>
+      <!-- 流浪書屋車 -->
+      <g transform="translate(600 432)">
+        <g class="van-bob">
+          <path d="M0 12 L4 54 L70 56 L76 14Z" fill="#fffaf0" stroke="#2b2620" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="8" y="24" width="5" height="20" fill="#b5432f"/><rect x="14" y="26" width="5" height="18" fill="#8fc0d8"/><rect x="20" y="22" width="5" height="22" fill="#e9b949"/><rect x="26" y="25" width="5" height="19" fill="#5b8a68"/>
+          <path d="M38 14 L42 56" stroke="#2b2620" stroke-width="3"/>
+          <path d="M-8 16 L28 -22 L86 -2 L80 18Z" fill="#f2b8c0" stroke="#2b2620" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M-3 18 L30 -16 L82 2" stroke="#fffaf0" stroke-width="2" fill="none"/>
+          <circle cx="16" cy="58" r="10" fill="#2b2620"/><circle cx="16" cy="57" r="3.5" fill="#fffaf0"/>
+          <circle cx="58" cy="58" r="10" fill="#2b2620"/><circle cx="58" cy="57" r="3.5" fill="#fffaf0"/>
+        </g>
+        <g class="speed" stroke="#e9b949" stroke-width="3" stroke-linecap="round" stroke-dasharray="8 6">
+          <path d="M92 10 H140"/><path d="M96 26 H150"/><path d="M90 42 H130"/>
+        </g>
+      </g>
+    </svg>
+    <div class="hero-text">
+      <h1>拾頁<small>Wandering Bookstore</small></h1>
+      <p>一間會流浪的書屋，<br>沿著稻田、山與海，收集每個地方的故事。</p>
+      <p style="margin-top:20px"><a class="btn" href="#map">打開地方地圖</a>　<a class="btn ghost" href="#stories">讀故事</a></p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="sec-title"><h2>品牌理念</h2><span>Our Idea</span></div>
+    <div class="ideas">
+      <div class="idea">
+        <svg viewBox="0 0 200 200" style="color:var(--ink)"><use href="#logo"/></svg>
+        <h3>流浪書屋</h3><p>（請放文字）載著書移動，把閱讀帶到每個角落。</p>
+      </div>
+      <div class="idea">
+        <svg viewBox="-40 -40 80 70"><path d="M-30 12 L-14 -22 L-4 -6 L8 -28 L30 12Z" fill="#8fbf9a"/><path d="M-34 18 q6 -6 12 0 t12 0 t12 0 t12 0 t12 0 t12 0" stroke="#86b6c6" stroke-width="3" fill="none"/></svg>
+        <h3>地方採集</h3><p>（請放文字）走進稻田、山村與海港，記錄在地的人與事。</p>
+      </div>
+      <div class="idea">
+        <svg viewBox="-40 -36 80 64"><rect x="-26" y="-20" width="40" height="30" fill="#fffaf0" stroke="#2b2620" stroke-width="2" transform="rotate(-8)"/><rect x="-10" y="-14" width="40" height="30" fill="#f6e7bd" stroke="#2b2620" stroke-width="2" transform="rotate(6)"/></svg>
+        <h3>思想接力</h3><p>（請放文字）讀者寫下思想卡，讓觀點在人與人之間傳遞。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap" style="padding-top:0">
+    <div class="sec-title"><h2>最新地方故事</h2><span>Latest Stories</span></div>
+    <div class="cards" id="latestCards"></div>
+  </div>
+
+  <div class="wrap" style="padding-top:0">
+    <div class="sec-title"><h2>最新一期電子報</h2><span>Newsletter</span></div>
+    <div class="newsletter">
+      <div class="l">
+        <p class="tag">Vol.01</p>
+        <h3 style="font-size:24px;margin:10px 0">（電子報標題）</h3>
+        <p>（電子報摘要內容，之後再填入。）</p>
+        <p style="margin-top:16px"><a class="btn ghost" href="#">閱讀本期 →</a></p>
+      </div>
+      <div class="r">
+        <svg class="stamp-s" viewBox="0 0 120 120"><use href="#postmark-round"/></svg>
+        <p>訂閱地方來信，每月一封</p>
+        <div class="lines"><span></span></div>
+        <input type="email" placeholder="你的 email">
+        <button class="btn" onclick="alert('雛形示意：之後串接電子報服務')">寄給我</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 02 地方地圖 ================= -->
+<section class="page" id="page-map">
+  <div class="map-layout">
+    <div>
+      <svg class="map-svg" id="mapSvg" viewBox="0 0 600 640" aria-label="台灣插畫地圖">
+        <defs><clipPath id="islandClip"><path id="islandClipPath"/></clipPath></defs>
+        <path id="island" fill="#fffaf0" filter="url(#rough)"/>
+        <g id="speckles" clip-path="url(#islandClip)"></g>
+        <g id="leaders"></g>
+        <g id="places"></g>
+        <!-- 島上行駛的小書屋車 -->
+        <g transform="translate(250 360) scale(.45)" style="color:var(--ink)">
+          <path d="M0 12 L4 54 L70 56 L76 14Z" fill="#fffaf0" stroke="#2b2620" stroke-width="4"/>
+          <path d="M-8 16 L28 -22 L86 -2 L80 18Z" fill="#e9b949" stroke="#2b2620" stroke-width="4"/>
+          <circle cx="16" cy="58" r="10" fill="#2b2620"/><circle cx="58" cy="58" r="10" fill="#2b2620"/>
+        </g>
+      </svg>
+      <p class="map-hint"><span>點選插圖，打開地方來信</span></p>
+    </div>
+    <div class="vtitle">地方地圖<small>Explore Taiwan</small></div>
+
+    <aside class="place-card" id="placeCard">
+      <button class="x" id="pcClose" aria-label="關閉">×</button>
+      <svg class="pm" viewBox="0 0 120 120"><use href="#postmark-round"/></svg>
+      <h3 id="pcName"></h3>
+      <p class="en" id="pcEn"></p>
+      <p id="pcIntro" style="margin-top:10px;font-size:15px"></p>
+      <ul id="pcStories"></ul>
+      <a class="btn" href="#stories">看這裡的故事 →</a>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= 03 故事資料庫 ================= -->
+<section class="page" id="page-stories">
+  <div class="wrap">
+    <div class="sec-title"><h2>故事資料庫</h2><span>Stories</span></div>
+    <div class="filters" id="filters"></div>
+    <div class="cards" id="storyCards"></div>
+  </div>
+</section>
+
+<!-- ================= 04 思想接力 ================= -->
+<section class="page" id="page-relay">
+  <div class="wrap">
+    <div class="sec-title"><h2>思想接力</h2><span>Thought Relay</span></div>
+    <p style="margin-bottom:34px;color:var(--ink2)">（說明文字）每一位在流浪書屋停留的讀者，都可以留下一張思想卡。經同意後，我們把它們貼在這裡，讓想法繼續旅行。</p>
+    <div class="relay" id="relayCards"></div>
+    <div class="relay-cta"><a class="btn" href="#" onclick="alert('雛形示意：之後可放表單');return false">寫一張思想卡 ✎</a></div>
+  </div>
+</section>
+
+<!-- ================= 05 關於我們 ================= -->
+<section class="page" id="page-about">
+  <div class="wrap">
+    <div class="sec-title"><h2>關於我們</h2><span>About</span></div>
+    <div class="about-grid">
+      <div class="about-box"><h3>流浪書屋的理念</h3><p>（請放文字）</p></div>
+      <div class="about-box"><h3>行動紀錄</h3>
+        <ul class="timeline">
+          <li>2025.?? （第一站，請放文字）</li>
+          <li>2025.?? （第二站，請放文字）</li>
+          <li>2026.?? （進行中⋯⋯）</li>
+        </ul>
+      </div>
+      <div class="about-box"><h3>合作方式</h3><p>（請放文字：學校、社區、地方創生團隊、店家⋯⋯）</p></div>
+      <div class="about-box"><h3>支持計畫</h3><p>（請放文字：捐書、贊助、志工⋯⋯）</p><p style="margin-top:14px"><a class="btn" href="#">支持拾頁</a></p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  © 拾頁｜Wandering Bookstore　·　地方故事採集計畫<br>
+  <button id="replayIntro">重看開場信封動畫</button>
+</footer>
+
+<script>
+/* =========================================================
+   ✏️ 內容資料：之後直接改這裡就好
+   ========================================================= */
+const PLACES = [
+  {id:'taipei',   name:'台北', en:'Taipei',    dot:[373,78],  icon:[500,40],  intro:'（台北的地方介紹）', stories:['（故事標題 1）','（故事標題 2）']},
+  {id:'taoyuan',  name:'桃園', en:'Taoyuan',   dot:[340,86],  icon:[250,26],  intro:'（桃園的地方介紹）', stories:['（故事標題）']},
+  {id:'hsinchu',  name:'新竹', en:'Hsinchu',   dot:[290,116], icon:[150,100], intro:'（新竹的地方介紹）', stories:['（故事標題）']},
+  {id:'taichung', name:'台中', en:'Taichung',  dot:[247,220], icon:[95,200],  intro:'（台中的地方介紹）', stories:['（故事標題）']},
+  {id:'chiayi',   name:'嘉義', en:'Chiayi',    dot:[212,327], icon:[80,305],  intro:'（嘉義的地方介紹）', stories:['（故事標題）']},
+  {id:'tainan',   name:'台南', en:'Tainan',    dot:[175,404], icon:[70,405],  intro:'（台南的地方介紹）', stories:['（故事標題）']},
+  {id:'kaohsiung',name:'高雄', en:'Kaohsiung', dot:[190,463], icon:[85,505],  intro:'（高雄的地方介紹）', stories:['（故事標題）']},
+  {id:'pingtung', name:'屏東', en:'Pingtung',  dot:[228,500], icon:[175,595], intro:'（屏東的地方介紹）', stories:['（故事標題）']},
+  {id:'taitung',  name:'台東', en:'Taitung',   dot:[305,440], icon:[425,500], intro:'（台東的地方介紹）', stories:['（故事標題）']},
+  {id:'hualien',  name:'花蓮', en:'Hualien',   dot:[375,250], icon:[495,300], intro:'（花蓮的地方介紹）', stories:['（故事標題）']},
+  {id:'yilan',    name:'宜蘭', en:'Yilan',     dot:[405,125], icon:[520,165], intro:'（宜蘭的地方介紹）', stories:['（故事標題）']},
+  {id:'nantou',   name:'南投', en:'Nantou',    dot:null,      icon:[292,262], island:true, intro:'（南投的地方介紹）', stories:['（故事標題）']},
+];
+
+const STORIES = [
+  {title:'（故事標題）稻浪裡的老農', place:'雲林', cat:'人物', date:'2026.01', excerpt:'（摘要）', color:'#f6e7bd'},
+  {title:'（故事標題）海邊的漁港早晨', place:'宜蘭', cat:'地方', date:'2026.01', excerpt:'（摘要）', color:'#d6e8ee'},
+  {title:'（故事標題）一甲子的茶園',   place:'南投', cat:'產業', date:'2025.12', excerpt:'（摘要）', color:'#dfead6'},
+  {title:'（故事標題）廟口的布袋戲',   place:'台南', cat:'文化', date:'2025.12', excerpt:'（摘要）', color:'#f5d9d3'},
+  {title:'（故事標題）山上的小學',     place:'台東', cat:'地方', date:'2025.11', excerpt:'（摘要）', color:'#d6e8ee'},
+  {title:'（故事標題）菜市場的阿姨',   place:'嘉義', cat:'人物', date:'2025.11', excerpt:'（摘要）', color:'#f6e7bd'},
+];
+
+const RELAY = [
+  {q:'（思想卡內容）書不是用來收藏的，是用來交換的。', who:'— 某位讀者・花蓮'},
+  {q:'（思想卡內容）原來我住的地方，也有這麼多故事。', who:'— 國小五年級・屏東'},
+  {q:'（思想卡內容）下次，換我說一個故事給你聽。',     who:'— 匿名・台南'},
+  {q:'（思想卡內容）',                                 who:'— （讀者）'},
+];
+
+/* ============ 地圖小插圖（可換成你自己的插畫 <image>） ============ */
+const INK='#2b2620';
+const ICONS = {
+  taipei:`<rect x="-28" y="4" width="56" height="10" rx="2" fill="#f2b8c0"/><rect x="-24" y="-6" width="50" height="10" rx="2" fill="#8fc0d8"/><rect x="-26" y="-16" width="52" height="10" rx="2" fill="#fffaf0"/>
+    <path d="M2 -16 L4 -24 H14 L16 -16Z M4 -24 L5 -32 H13 L14 -24Z M5 -32 L6 -40 H12 L13 -32Z" fill="#cfe3d4" stroke="${INK}" stroke-width="1.5"/><path d="M9 -40 V-50" stroke="${INK}" stroke-width="2"/>`,
+  taoyuan:`<path d="M-30 0 Q-28 -6 -18 -6 H22 Q32 -4 30 2 Q28 6 18 6 H-20 Q-28 6 -30 0Z" fill="#8fc0d8"/><path d="M-2 -4 L-14 -22 H-6 L12 -4Z M-2 4 L-12 20 H-4 L12 4Z M-26 -4 L-30 -16 H-24 L-16 -5Z" fill="#fffaf0"/><circle cx="22" cy="-1" r="2" fill="${INK}"/>`,
+  hsinchu:`<path d="M0 0 V36" stroke="${INK}" stroke-width="2.5"/><g class="spin"><path d="M0 0 L0 -22 L12 -10Z" fill="#e9b949"/><path d="M0 0 L22 0 L10 12Z" fill="#f2b8c0"/><path d="M0 0 L0 22 L-12 10Z" fill="#8fc0d8"/><path d="M0 0 L-22 0 L-10 -12Z" fill="#fffaf0"/></g>`,
+  taichung:`<ellipse cx="0" cy="10" rx="26" ry="9" fill="#d9a35c"/><ellipse cx="0" cy="4" rx="26" ry="9" fill="#f3d28c"/><circle cx="0" cy="4" r="4" fill="#b5432f"/><path d="M-8 -10 q4 -6 0 -12 M2 -10 q4 -6 0 -12 M12 -10 q4 -6 0 -12" stroke="#fffaf0" stroke-width="2" fill="none"/>`,
+  chiayi:`<rect x="-28" y="-12" width="42" height="22" rx="3" fill="#b5432f"/><rect x="-23" y="-7" width="9" height="8" fill="#fffaf0"/><rect x="-10" y="-7" width="9" height="8" fill="#fffaf0"/><circle cx="-18" cy="12" r="4" fill="${INK}"/><circle cx="4" cy="12" r="4" fill="${INK}"/><path d="M20 12 L28 -24 L36 12Z" fill="#3e6b50"/>`,
+  tainan:`<rect x="-20" y="-2" width="40" height="18" fill="#fffaf0"/><rect x="-6" y="4" width="12" height="12" fill="#b5432f"/><path d="M-16 -2 V16 M16 -2 V16" stroke="#b5432f" stroke-width="3"/><path d="M-32 -2 Q-24 -6 -27 -16 Q-10 -9 0 -11 Q10 -9 27 -16 Q24 -6 32 -2Z" fill="#b5432f"/><circle cx="0" cy="-16" r="3" fill="#e9b949"/>`,
+  kaohsiung:`<path d="M-30 2 H30 L22 16 H-24Z" fill="${INK}"/><rect x="-18" y="-10" width="24" height="12" fill="#fffaf0"/><rect x="10" y="-20" width="7" height="22" fill="#b5432f"/><path d="M-34 22 q6 -5 12 0 t12 0 t12 0 t12 0 t12 0" stroke="#86b6c6" stroke-width="2.5" fill="none"/>`,
+  pingtung:`<circle cx="18" cy="-12" r="10" fill="#e9b949"/><path d="M0 16 Q-4 -4 2 -22" stroke="#8a5a3a" stroke-width="4" fill="none"/><path d="M2 -22 Q-14 -30 -24 -16 M2 -22 Q16 -32 26 -18 M2 -22 Q-6 -36 -16 -36 M2 -22 Q12 -38 20 -36" stroke="#3e6b50" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-30 20 q6 -5 12 0 t12 0 t12 0 t12 0 t12 0" stroke="#86b6c6" stroke-width="2.5" fill="none"/>`,
+  taitung:`<path d="M0 -42 C22 -42 24 -16 6 -2 H-6 C-24 -16 -22 -42 0 -42Z" fill="#e9b949"/><path d="M0 -42 C8 -32 8 -12 3 -2 M0 -42 C-8 -32 -8 -12 -3 -2" stroke="#b5432f" stroke-width="3" fill="none"/><path d="M-6 -2 L-5 6 M6 -2 L5 6" stroke="${INK}" stroke-width="1.2"/><rect x="-6" y="6" width="12" height="9" fill="#8a5a3a"/>`,
+  hualien:`<path d="M-30 10 L-14 -22 L-4 -6 L8 -28 L30 10Z" fill="#8fbf9a"/><path d="M-14 -22 L-10 -14 L-19 -12Z M8 -28 L13 -19 L3 -18Z" fill="#fffaf0"/><path d="M-34 18 q6 -6 12 0 t12 0 t12 0 t12 0 t12 0 t12 0" stroke="#fffaf0" stroke-width="2.5" fill="none"/>`,
+  yilan:`<rect x="-32" y="-4" width="36" height="22" fill="#bcd98a"/><rect x="-32" y="-4" width="36" height="22" fill="url(#rice)"/><path d="M8 14 Q12 -2 20 2 Q26 -12 34 4 Q36 10 40 14Z" fill="#3e6b50"/>`,
+  nantou:`<path d="M-30 12 Q-15 -16 0 12Z" fill="#6f9a78"/><path d="M-10 12 Q12 -24 34 12Z" fill="#8fbf9a"/><path d="M-2 6 Q12 -2 26 6 M2 0 Q12 -8 22 0" stroke="#fffaf0" stroke-width="2" fill="none"/>`,
+};
+const CAT_ICON = {人物:ICONS.taoyuan&&`<g transform="translate(0 4) scale(1.3)"><path d="M-22 0 L0 -15 L22 0Z" fill="#e9b949" stroke="${INK}" stroke-width="2"/><circle cx="0" cy="6" r="7" fill="#e7b98f"/><path d="M-10 12 h20 v22 h-20z" fill="#5b7fa6"/></g>`,
+  地方:ICONS.hualien, 產業:ICONS.nantou, 文化:ICONS.tainan};
+
+/* ============ 台灣輪廓（平滑化） ============ */
+const TW = [[374,36],[407,63],[445,82],[422,124],[425,148],[388,247],[352,388],[318,444],[280,508],[272,580],[250,572],[235,524],[212,492],[186,465],[160,404],[168,332],[175,284],[198,236],[220,196],[280,116],[302,76],[355,55]];
+function smoothPath(p){
+  const n=p.length; let d=`M${p[0]}`;
+  for(let i=0;i<n;i++){
+    const p0=p[(i-1+n)%n],p1=p[i],p2=p[(i+1)%n],p3=p[(i+2)%n];
+    const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6], c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];
+    d+=` C${c1} ${c2} ${p2}`;
+  }
+  return d+'Z';
+}
+function buildMap(){
+  const d=smoothPath(TW);
+  document.getElementById('island').setAttribute('d',d);
+  document.getElementById('islandClipPath').setAttribute('d',d);
+  let sp=''; for(let i=0;i<320;i++){sp+=`<circle cx="${150+Math.random()*300}" cy="${30+Math.random()*560}" r="${Math.random()*1.4+.3}" fill="${INK}" opacity=".45"/>`}
+  document.getElementById('speckles').innerHTML=sp;
+  let L='',P='';
+  PLACES.forEach(p=>{
+    const [ix,iy]=p.icon;
+    if(p.dot){L+=`<line class="leader" x1="${p.dot[0]}" y1="${p.dot[1]}" x2="${ix}" y2="${iy}"/><circle class="dot" cx="${p.dot[0]}" cy="${p.dot[1]}" r="4"/>`}
+    P+=`<g class="place${p.island?' island':''}" data-id="${p.id}" transform="translate(${ix} ${iy})" tabindex="0">
+          <circle class="hit" r="40"/><g class="ic">${ICONS[p.id]}</g>
+          <text class="plabel" y="36">${p.name} ${p.en}</text></g>`;
+  });
+  document.getElementById('leaders').innerHTML=L;
+  document.getElementById('places').innerHTML=P;
+  document.querySelectorAll('.place').forEach(el=>{
+    const open=()=>openPlace(el.dataset.id,el);
+    el.addEventListener('click',open);
+    el.addEventListener('keydown',e=>{if(e.key==='Enter')open()});
+  });
+}
+function openPlace(id,el){
+  const p=PLACES.find(x=>x.id===id);
+  document.querySelectorAll('.place').forEach(x=>x.classList.remove('sel')); el.classList.add('sel');
+  pcName.textContent=p.name; pcEn.textContent=p.en; pcIntro.textContent=p.intro;
+  pcStories.innerHTML=p.stories.map(s=>`<li>${s}</li>`).join('');
+  placeCard.classList.add('on');
+}
+pcClose.onclick=()=>{placeCard.classList.remove('on');document.querySelectorAll('.place').forEach(x=>x.classList.remove('sel'))};
+
+/* ============ 故事卡 ============ */
+function cardHTML(s){
+  return `<a class="card" href="#">
+    <div class="pic" style="background:${s.color}"><svg viewBox="-45 -45 90 80">${CAT_ICON[s.cat]}</svg></div>
+    <div class="body"><span class="tag">${s.cat}</span><span class="tag">${s.place}</span>
+    <h3>${s.title}</h3><p>${s.excerpt}</p><p class="meta">${s.date}</p></div></a>`;
+}
+function renderStories(cat='全部'){
+  storyCards.innerHTML=STORIES.filter(s=>cat==='全部'||s.cat===cat).map(cardHTML).join('');
+  filters.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.textContent===cat));
+}
+filters.innerHTML=['全部','人物','地方','產業','文化'].map(c=>`<button>${c}</button>`).join('');
+filters.onclick=e=>{if(e.target.tagName==='BUTTON')renderStories(e.target.textContent)};
+latestCards.innerHTML=STORIES.slice(0,3).map(cardHTML).join('');
+relayCards.innerHTML=RELAY.map(r=>`<div class="thought"><q>${r.q}</q><p class="who">${r.who}</p></div>`).join('');
+
+/* ============ 漢堡選單 ============ */
+const drawer=document.getElementById('drawer'), scrim=document.getElementById('scrim'), burger=document.getElementById('burger');
+function toggleMenu(on){drawer.classList.toggle('on',on);scrim.classList.toggle('on',on);burger.classList.toggle('on',on)}
+burger.onclick=()=>toggleMenu(!drawer.classList.contains('on'));
+scrim.onclick=drawerClose.onclick=()=>toggleMenu(false);
+
+/* ============ 簡易頁面切換（#hash） ============ */
+function route(){
+  const page=(location.hash||'#home').slice(1);
+  const valid=['home','map','stories','relay','about'].includes(page)?page:'home';
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+valid));
+  document.querySelectorAll('.menu a').forEach(a=>a.classList.toggle('active',a.dataset.page===valid));
+  toggleMenu(false); window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+
+/* ============ 開場信封動畫 ============ */
+const intro=document.getElementById('intro'), env=document.getElementById('envelope');
+let opened=false;
+env.addEventListener('click',()=>{
+  if(opened)return; opened=true; intro.classList.add('started');
+  env.classList.add('flip');                                                    // 1. 翻到背面
+  setTimeout(()=>{env.classList.add('show-back');env.classList.remove('flip')},450);
+  setTimeout(()=>env.classList.add('open'),1150);                                // 2. 打開封口
+  setTimeout(()=>env.classList.add('rise'),1900);                                // 3. 信紙抽出
+  setTimeout(()=>intro.classList.add('reading'),2900);                           // 4. 展開信件
+});
+function closeIntro(){intro.classList.add('done')}
+enterBtn.onclick=closeIntro; skipBtn.onclick=closeIntro;
+replayIntro.onclick=()=>{opened=false;env.className='envelope';intro.className='';window.scrollTo(0,0)};
+
+buildMap(); renderStories(); route();
+</script>
+<!-- ===== 修改層：全縣市地圖／沿途故事／思想流浪／箱型車（上方原本的程式碼未更動） ===== -->
+<script>
+(function(){
+/* ===== ✏️ 你之後要填的內容 ===== */
+// 地方介紹：id 對照下方 D 表，沒填會顯示預設文字。故事仍寫在原檔的 STORIES（place 欄填縣市名，例如 '宜蘭'、'嘉義縣'）
+const INTRO={ /* yilan:'宜蘭的地方介紹……', */ };
+// 思想流浪：只放文字 + 照片。img 填圖片路徑（如 'img/01.jpg'），留空會顯示照片位置
+const FLOW=[
+ {t:'（標題一）',x:'（請放文字敘述）',img:''},
+ {t:'（標題二）',x:'（請放文字敘述）',img:''}];
+
+/* ===== 樣式 ===== */
+const css=document.createElement('style');css.textContent=`
+.tree{max-width:840px;margin:0 auto;text-align:center}
+.tree .root{display:inline-block;min-width:min(300px,100%)}.tree .root svg{width:84px;height:84px}
+.stem{display:block;width:100%;height:64px}
+.branches{display:grid;grid-template-columns:1fr 1fr;gap:22px;text-align:left}
+.br{display:block;text-decoration:none;color:inherit}.br:hover{box-shadow:5px 5px 0 var(--mustard)}
+.br small{display:block;color:var(--green);letter-spacing:.08em}
+.pintro{background:var(--cream);border:1.5px solid var(--ink);border-radius:16px;padding:24px 26px;margin-bottom:34px;background-image:repeating-linear-gradient(transparent 0 29px,rgba(91,138,104,.18) 29px 30px)}
+.pintro h3{font-size:20px;letter-spacing:.12em}
+.ph-head{display:flex;align-items:center;gap:18px;margin:26px 0 22px}.ph-head svg{width:96px;height:84px;flex:none}
+.ph-head h1{font-size:clamp(36px,6vw,54px);letter-spacing:.2em;line-height:1.2}.ph-head small{display:block;font-size:16px;letter-spacing:.1em;color:var(--green)}
+#page-place .wrap,#page-flow .wrap{max-width:900px}
+.flow{display:grid;gap:44px}.fi{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center}
+.fi:nth-child(even) figure{order:2}
+.fi img,.fi .placeholder{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center}
+.fi h3{font-size:24px;letter-spacing:.1em}.fi p{margin-top:8px}
+@media(max-width:820px){.fi{grid-template-columns:1fr}.fi:nth-child(even) figure{order:0}.branches{gap:12px}.br{padding:16px}}`;
+document.head.appendChild(css);
+const $=s=>document.querySelector(s);
+
+/* ===== 1. 選單：思想接力 → 思想流浪 ===== */
+const mi=$('.menu a[data-page="relay"]');
+mi.href='#flow';mi.dataset.page='flow';
+mi.innerHTML='<b><i>04.</i>思想流浪｜Thought Wandering</b><p>書與讀者的思想，一起在路上流浪。</p>';
+
+/* ===== 2. 首頁：理念改成「流浪書屋」長出兩條分支 ===== */
+const ideas=$('.ideas'),sv=[...ideas.querySelectorAll('svg')].map(s=>s.outerHTML);
+const tree=document.createElement('div');tree.className='tree';
+tree.innerHTML=`<div class="idea root">${sv[0]}<h3>流浪書屋</h3><p>（請放文字）載著書移動，把閱讀帶到每個角落。</p></div>
+<svg class="stem" viewBox="0 0 600 64" preserveAspectRatio="none" aria-hidden="true"><path d="M300 0V14Q300 42 150 46V64M300 14Q300 42 450 46V64" fill="none" stroke="#3e6b50" stroke-width="3" stroke-dasharray="7 6" vector-effect="non-scaling-stroke"/></svg>
+<div class="branches">
+<a class="idea br" href="#map">${sv[1]}<h3>沿途故事</h3><small>Stories on the Road</small><p>（請放文字）走進稻田、山村與海港，記錄在地的人與事。</p></a>
+<a class="idea br" href="#flow">${sv[2]}<h3>思想流浪</h3><small>Thought Wandering</small><p>（請放文字）書與想法一起旅行，在人與人之間繼續流浪。</p></a></div>`;
+ideas.replaceWith(tree);
+
+/* ===== 3. 箱型車 + 更插畫的首頁場景 ===== */
+const VAN=`<path d="M-4 -4H100V58H-4Z" fill="#fffaf0" stroke="#2b2620" stroke-width="3" stroke-linejoin="round"/>
+<rect x="6" y="10" width="62" height="32" fill="#f6e7bd" stroke="#2b2620" stroke-width="2.5"/><path d="M8 27H66" stroke="#2b2620" stroke-width="2"/>
+<g stroke="#2b2620" stroke-width="1.5"><rect x="10" y="13" width="6" height="14" fill="#b5432f"/><rect x="17" y="15" width="6" height="12" fill="#8fc0d8"/><rect x="24" y="12" width="6" height="15" fill="#e9b949"/><rect x="31" y="14" width="6" height="13" fill="#5b8a68"/><rect x="38" y="13" width="6" height="14" fill="#f2b8c0"/><rect x="12" y="31" width="8" height="10" fill="#e9b949"/><rect x="21" y="30" width="6" height="11" fill="#b5432f"/><rect x="28" y="32" width="7" height="9" fill="#8fc0d8"/></g>
+<path d="M0 10L6 -12H74L70 10Z" fill="#f2b8c0" stroke="#2b2620" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 10L18 -12M32 10V-12M48 10V-12M62 10L60 -12" stroke="#fffaf0" stroke-width="3"/>
+<text x="38" y="54" font-size="10" text-anchor="middle" fill="#2b2620" font-family="LXGW WenKai TC,serif" letter-spacing="2">拾頁</text>
+<path d="M100 4H122Q132 8 134 26V58H100Z" fill="#5b8a68" stroke="#2b2620" stroke-width="3" stroke-linejoin="round"/><path d="M106 10H120Q126 12 128 26H106Z" fill="#cfe6e3" stroke="#2b2620" stroke-width="2"/><rect x="128" y="40" width="6" height="6" fill="#e9b949"/>
+<rect x="74" y="-22" width="22" height="14" fill="#e9b949" stroke="#2b2620" stroke-width="2"/><path d="M78 -18h14M78 -13h9" stroke="#2b2620" stroke-width="1.5"/>
+<circle cx="24" cy="60" r="11" fill="#2b2620"/><circle cx="24" cy="59" r="4" fill="#fffaf0"/><circle cx="110" cy="60" r="11" fill="#2b2620"/><circle cx="110" cy="59" r="4" fill="#fffaf0"/>`;
+const vb=$('.van-bob');vb.innerHTML=VAN;
+$('.speed').setAttribute('transform','translate(-185 0)');
+const flag=(x,y,c)=>`<path d="M${x} ${y}l-5 10h10z" fill="${c}"/>`;
+vb.parentNode.insertAdjacentHTML('beforebegin',`<g>
+<path d="M516 462V392" stroke="#2b2620" stroke-width="4"/><circle cx="516" cy="390" r="6" fill="#e9b949" stroke="#2b2620" stroke-width="2"/>
+<path d="M516 396Q560 428 606 418" stroke="#2b2620" fill="none" stroke-width="1.5"/>${flag(536,409,'#b5432f')}${flag(553,415,'#e9b949')}${flag(570,418,'#8fc0d8')}${flag(588,418,'#5b8a68')}
+<g transform="translate(468 440)"><circle cy="-6" r="6" fill="#e7b98f"/><path d="M-6 0h12v14h-12z" fill="#f2b8c0"/><path d="M-9 8h18v8h-18z" fill="#fffaf0" stroke="#2b2620" stroke-width="1.5"/></g>
+<g fill="#fffaf0" stroke="#2b2620" stroke-width="1.5"><g transform="translate(760 372) rotate(18)"><rect width="22" height="28" rx="2"/><path d="M5 8H17M5 14H17M5 20H12" stroke-width="1"/></g><g transform="translate(800 340) rotate(-12)"><rect width="18" height="23" rx="2"/><path d="M4 7H14M4 13H14" stroke-width="1"/></g><g transform="translate(838 392) rotate(25)"><rect width="15" height="19" rx="2"/></g></g></g>`);
+const mv=$('#mapSvg g[transform^="translate(250 360)"]');mv.setAttribute('transform','translate(255 374) scale(.42)');mv.innerHTML=VAN;
+
+/* ===== 4. 地方地圖：全台 22 縣市 ===== */
+Object.assign(ICONS,{
+keelung:`<path d="M-26 8H26L18 20H-20Z" fill="#8fc0d8"/><path d="M0 8V-22L18 4Z" fill="#fffaf0" stroke="#2b2620" stroke-width="2"/><path d="M-30 24q6-5 12 0t12 0t12 0t12 0t12 0" stroke="#86b6c6" stroke-width="2.5" fill="none"/>`,
+newtaipei:`<path d="M0 22V-6" stroke="#8a5a3a" stroke-width="5"/><circle cy="-14" r="16" fill="#4f7a45"/><circle cx="-15" cy="-4" r="11" fill="#5b8a68"/><circle cx="15" cy="-4" r="11" fill="#5b8a68"/>`,
+'hsinchu-county':`<circle cy="4" r="16" fill="#e58a3c"/><path d="M0 -12Q8 -20 16 -14Q8 -8 0 -12Z" fill="#3e6b50"/>`,
+'hsinchu-city':ICONS.hsinchu,
+miaoli:`<g fill="#fffaf0" stroke="#2b2620" stroke-width="1.5"><circle cx="-12" r="9"/><circle cx="12" cy="-6" r="9"/><circle cx="2" cy="14" r="9"/></g><g fill="#e9b949"><circle cx="-12" r="3"/><circle cx="12" cy="-6" r="3"/><circle cx="2" cy="14" r="3"/></g>`,
+changhua:`<path d="M-30 18A32 32 0 0 1 30 18Z" fill="#d9b98a" stroke="#2b2620" stroke-width="2"/><path d="M0 18L-22 4M0 18V-8M0 18L22 4" stroke="#2b2620" stroke-width="2"/>`,
+yunlin:`<path d="M-14 22Q-18 0-10 -22M0 22V-26M14 22Q18 0 10 -22" stroke="#c9a23c" stroke-width="3" fill="none"/><g fill="#e9b949"><ellipse cx="-10" cy="-14" rx="4" ry="9"/><ellipse cy="-20" rx="4" ry="9"/><ellipse cx="10" cy="-14" rx="4" ry="9"/></g>`,
+'chiayi-county':ICONS.chiayi,
+'chiayi-city':`<path d="M-24 2H24Q22 20 0 20T-24 2Z" fill="#b5432f"/><path d="M-20 2Q-10 -14 0 -6Q10 -14 20 2Z" fill="#fffaf0" stroke="#2b2620" stroke-width="2"/>`,
+penghu:`<g fill="#8a8a82" stroke="#2b2620" stroke-width="1.5"><rect x="-24" y="-4" width="14" height="26"/><rect x="-8" y="-18" width="14" height="40"/><rect x="8" y="-8" width="14" height="30"/></g><path d="M-30 26q6-5 12 0t12 0t12 0t12 0t12 0" stroke="#86b6c6" stroke-width="2.5" fill="none"/>`,
+kinmen:`<path d="M-18 -10L-14 -22L-6 -12M18 -10L14 -22L6 -12" fill="#d97b5c"/><circle cy="4" r="20" fill="#e9b949" stroke="#2b2620" stroke-width="2"/><circle cx="-7" r="2.5" fill="#2b2620"/><circle cx="7" r="2.5" fill="#2b2620"/><path d="M-8 11Q0 17 8 11" stroke="#b5432f" stroke-width="2.5" fill="none"/>`,
+lienchiang:`<path d="M-10 22L-6 -14H6L10 22Z" fill="#fffaf0" stroke="#2b2620" stroke-width="2"/><path d="M-8 4H8M-9 12H9" stroke="#b5432f" stroke-width="4"/><path d="M-8 -14L0 -26L8 -14Z" fill="#b5432f"/><path d="M12 -22L26 -28M12 -16L28 -16" stroke="#e9b949" stroke-width="2.5"/>`});
+// [id, 名稱, 英文, 圓點x, 圓點y, 圖示x, 圖示y]（圖示y為0且無圓點＝離島，不畫引線）
+const D=[
+['taoyuan','桃園','Taoyuan',318,92,50,50],['hsinchu-county','新竹縣','Hsinchu County',310,128,130,88],['hsinchu-city','新竹市','Hsinchu City',286,124,50,126],['miaoli','苗栗','Miaoli',272,160,130,164],['taichung','台中','Taichung',256,212,50,202],['changhua','彰化','Changhua',222,246,130,240],['yunlin','雲林','Yunlin',200,290,50,278],['chiayi-county','嘉義縣','Chiayi County',238,338,130,316],['chiayi-city','嘉義市','Chiayi City',202,326,50,354],['penghu','澎湖','Penghu',0,0,130,392],['kinmen','金門','Kinmen',0,0,50,430],['tainan','台南','Tainan',205,380,130,468],['kaohsiung','高雄','Kaohsiung',228,445,50,506],['pingtung','屏東','Pingtung',262,520,130,544],
+['newtaipei','新北','New Taipei',340,72,300,20],['lienchiang','連江','Lienchiang (Matsu)',0,0,215,30],['keelung','基隆','Keelung',388,56,445,30],['taipei','台北','Taipei',368,70,525,70],['yilan','宜蘭','Yilan',412,102,525,170],['hualien','花蓮','Hualien',372,255,505,300],['taitung','台東','Taitung',305,436,445,470],['nantou','南投','Nantou',0,0,292,262]];
+PLACES.length=0;
+D.forEach(([id,name,en,dx,dy,ix,iy])=>PLACES.push({id,name,en,dot:dx?[dx,dy]:null,icon:[ix,iy],island:id==='nantou',
+ intro:INTRO[id]||'（'+name+'的地方介紹，之後放文字）',
+ stories:(()=>{const l=STORIES.filter(s=>s.place===name||name.startsWith(s.place)).map(s=>s.title);return l.length?l:['（這裡還沒有故事）']})()}));
+let L='',P='';
+PLACES.forEach(p=>{const [ix,iy]=p.icon;
+ if(p.dot)L+=`<line class="leader" x1="${ix}" y1="${iy}" x2="${p.dot[0]}" y2="${p.dot[1]}"/><circle class="dot" cx="${p.dot[0]}" cy="${p.dot[1]}" r="3.5"/>`;
+ P+=`<g class="place${p.island?' island':''}" data-id="${p.id}" transform="translate(${ix} ${iy})" tabindex="0" role="link" aria-label="${p.name}"><circle class="hit" r="30"/><g transform="scale(.62)"><g class="ic">${ICONS[p.id]}</g></g><text class="plabel" y="34">${p.name}</text></g>`});
+$('#leaders').innerHTML=L;$('#places').innerHTML=P;
+document.querySelectorAll('.place').forEach(el=>{
+ const open=()=>{openPlace(el.dataset.id,el);const b=placeCard.querySelector('.btn');b.href='#place-'+el.dataset.id;b.textContent='查看這裡的故事 →'};
+ el.onclick=open;el.onkeydown=e=>{if(e.key==='Enter')open()}});
+
+/* ===== 5. 單一地方頁：只顯示該地方的介紹與故事 ===== */
+const pp=document.createElement('section');pp.className='page';pp.id='page-place';$('main').appendChild(pp);
+function renderPlace(p){
+ const list=STORIES.filter(s=>s.place===p.name||p.name.startsWith(s.place));
+ pp.innerHTML=`<div class="wrap"><p><a class="btn ghost" href="#map">← 回到地方地圖</a></p>
+ <div class="ph-head"><svg viewBox="-45 -45 90 80">${ICONS[p.id]}</svg><h1>${p.name}<small>${p.en}</small></h1></div>
+ <div class="pintro"><h3>地方介紹</h3><p>${p.intro}</p></div>
+ <div class="sec-title"><h2 style="font-size:26px">${p.name}的故事</h2></div>
+ ${list.length?`<div class="cards">${list.map(cardHTML).join('')}</div>`:'<div class="placeholder">這裡還沒有故事，下一封地方來信在路上。</div>'}</div>`}
+
+/* ===== 6. 思想流浪頁：只有文字 + 照片 ===== */
+const rl=$('#page-relay');rl.id='page-flow';
+rl.innerHTML=`<div class="wrap"><div class="sec-title"><h2>思想流浪</h2><span>Thought Wandering</span></div>
+<p style="margin-bottom:36px;color:var(--ink2)">（說明文字，之後放文字）</p>
+<div class="flow">${FLOW.map(f=>`<article class="fi"><figure>${f.img?`<img src="${f.img}" alt="${f.t}" loading="lazy">`:'<div class="placeholder">（放照片）</div>'}</figure><div><h3>${f.t}</h3><p>${f.x}</p></div></article>`).join('')}</div></div>`;
+
+/* ===== 7. 路由（接手原本的 hashchange） ===== */
+removeEventListener('hashchange',route);
+function go(){
+ let h=(location.hash||'#home').slice(1);if(h==='relay')h='flow';
+ let pg=h.startsWith('place-')?'place':h;
+ if(!['home','map','stories','flow','about','place'].includes(pg))pg='home';
+ if(pg==='place'){const p=PLACES.find(x=>x.id===h.slice(6));if(!p){location.hash='map';return}renderPlace(p)}
+ document.querySelectorAll('.page').forEach(e=>e.classList.toggle('active',e.id==='page-'+pg));
+ document.querySelectorAll('.menu a').forEach(a=>a.classList.toggle('active',a.dataset.page===(pg==='place'?'map':pg)));
+ toggleMenu(false);scrollTo(0,0)}
+addEventListener('hashchange',go);go();
+})();
+</script>
+<!-- ===== 匿名來信：寄信頁＋開場隨機抽信 ===== -->
+<script>
+(function(){
+/* ===== ✏️ 信箱設定 ===== */
+// 把 Google Apps Script 部署後的「網頁應用程式網址」貼在這裡（做法見 letters-apps-script.gs）。留空＝示範模式。
+const LETTER_API='';
+// 示範模式（或信箱還沒有信）時，開場會用這幾封示意信
+const DEMO=[
+ {t:'（示意信件）今天走了很遠的路，才發現原來書也會旅行。希望拿到這本書的你，也有一段好天氣。',s:'一位旅人'},
+ {t:'（示意信件）不知道你是誰，但謝謝你把這一頁留給我。',s:'路過的人'},
+ {t:'（示意信件）如果今天有點累，就先把書放在膝蓋上，慢慢翻就好。',s:'一位旅人'}];
+const MAX=300,$=s=>document.querySelector(s);
+
+/* ===== 樣式 ===== */
+const css=document.createElement('style');css.textContent=`
+.lt-lead{margin-bottom:24px;color:var(--ink2)}
+.lt-form{display:grid;gap:14px}
+.lt-form textarea,.lt-form input{font:inherit;color:var(--ink);width:100%;border:1.5px solid var(--ink);border-radius:12px;background:var(--cream);padding:12px 16px}
+.lt-form textarea{line-height:34px;padding:0 18px;min-height:272px;resize:vertical;background-image:repeating-linear-gradient(transparent 0 33px,rgba(91,138,104,.18) 33px 34px);background-attachment:local}
+.lt-form label{display:grid;gap:6px;font-size:14px;color:var(--ink2)}
+.lt-hp{position:absolute!important;left:-9999px;width:1px!important;height:1px!important;opacity:0}
+.lt-count{text-align:right;font-size:13px;color:var(--ink2);margin-top:-8px}
+.lt-note{font-size:13px;color:var(--ink2)}
+#ltMsg{min-height:1.8em;color:var(--deep)}
+.lt-form .btn{justify-self:start}.lt-form .btn:disabled{opacity:.5;cursor:default}
+.lt-slot{margin:22px 0 4px;padding:14px 16px;border:1.5px dashed rgba(43,38,32,.35);border-radius:6px;background:rgba(255,250,240,.7)}
+.lt-slot .lt-h{margin:0 0 4px;font-size:13px;letter-spacing:.2em;color:var(--green)}
+.lt-slot blockquote{margin:6px 0;white-space:pre-wrap;word-break:break-word;font-size:16px;max-height:30vh;overflow:auto}
+.lt-slot .lt-s{margin:0;text-align:right;font-size:13px;color:var(--ink2)}
+.lt-slot a{color:var(--deep)}`;
+document.head.appendChild(css);
+
+/* ===== 選單 + 寄信頁 ===== */
+const li=document.createElement('li');
+li.innerHTML='<a href="#letters" data-page="letters"><b><i>06.</i>寄一封信｜Write a Letter</b><p>匿名寫一封信，也許會在某次開場時，被另一位旅人讀到。</p></a>';
+$('.menu').appendChild(li);
+const pg=document.createElement('section');pg.className='page';pg.id='page-letters';
+pg.innerHTML=`<div class="wrap" style="max-width:760px"><div class="sec-title"><h2>寄一封信</h2><span>Write a Letter</span></div>
+<p class="lt-lead">寫給下一位陌生的旅人，不用留下名字。信件經過審核後，才可能出現在網站開場的「地方來信」裡。</p>
+<div class="lt-form">
+<label class="sr" for="ltText">信的內容</label><textarea id="ltText" maxlength="${MAX}" placeholder="親愛的旅人："></textarea>
+<div class="lt-count" id="ltCount">0 / ${MAX}</div>
+<label>署名（選填，可以寫筆名或「一位旅人」）<input id="ltSign" maxlength="20" placeholder="一位旅人"></label>
+<input class="lt-hp" id="ltHp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p class="lt-note">請不要寫下真實姓名、電話、住址，或任何能認出你或他人的資料。</p>
+<button class="btn" id="ltSend" type="button">寄出這封信 ✉</button><p id="ltMsg" role="status"></p></div></div>`;
+$('main').appendChild(pg);
+const msg=t=>{$('#ltMsg').textContent=t};
+const count=()=>{$('#ltCount').textContent=$('#ltText').value.length+' / '+MAX};
+$('#ltText').addEventListener('input',count);
+$('#ltSend').onclick=async()=>{
+ const text=$('#ltText').value.trim(),sign=$('#ltSign').value.trim(),btn=$('#ltSend');
+ if($('#ltHp').value)return;
+ if(text.length<5){msg('再多寫一點點吧（至少 5 個字）。');return}
+ let last=0;try{last=+localStorage.getItem('ltLast')||0}catch(e){}
+ if(Date.now()-last<60000){msg('剛剛才寄過一封，請等一分鐘再寄下一封。');return}
+ if(!LETTER_API){msg('（示範模式）信箱還沒接上，這封信不會被送出。');return}
+ btn.disabled=true;msg('寄送中……');
+ try{
+  await fetch(LETTER_API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({text,sign})});
+  try{localStorage.setItem('ltLast',Date.now())}catch(e){}
+  $('#ltText').value='';count();msg('信寄出了。審核之後，也許會在某次開場時被另一位旅人讀到。');
+ }catch(e){msg('寄送失敗，請稍後再試一次。')}
+ btn.disabled=false};
+// 接手路由：#letters 顯示寄信頁
+function lt(){const on=location.hash==='#letters';
+ if(on){document.querySelectorAll('.page').forEach(e=>e.classList.toggle('active',e.id==='page-letters'));
+  document.querySelectorAll('.menu a').forEach(a=>a.classList.toggle('active',a.dataset.page==='letters'))}}
+addEventListener('hashchange',lt);lt();
+
+/* ===== 開場動畫：隨機抽一封信 ===== */
+let pool=[];
+const slot=document.createElement('div');slot.className='lt-slot';
+$('.letter-card').insertBefore(slot,$('#enterBtn').parentNode);
+function show(){
+ const L=pool.length?pool[Math.floor(Math.random()*pool.length)]:null;
+ slot.textContent='';
+ const h=document.createElement('p');h.className='lt-h';slot.appendChild(h);
+ const peek=$('.letter p');
+ if(L){
+  h.textContent='今天抽到的一封信';
+  const q=document.createElement('blockquote');q.textContent=L.t;slot.appendChild(q);
+  const s=document.createElement('p');s.className='lt-s';s.textContent='— '+(L.s||'一位旅人');slot.appendChild(s);
+  peek.textContent=L.t.length>26?L.t.slice(0,26)+'⋯⋯':L.t;
+ }else{
+  h.textContent='信箱還是空的';
+  const a=document.createElement('a');a.href='#letters';a.textContent='成為第一位寄信的人 →';
+  a.onclick=()=>closeIntro();slot.appendChild(a);
+ }}
+async function load(){
+ if(!LETTER_API){pool=DEMO}
+ else{try{const c=new AbortController();const t=setTimeout(()=>c.abort(),5000);
+  const j=await(await fetch(LETTER_API,{signal:c.signal})).json();clearTimeout(t);
+  pool=(j.letters||[]).filter(x=>x&&typeof x.t==='string'&&x.t).slice(0,50)}catch(e){pool=[]}}
+ show()}
+load();
+$('#replayIntro').addEventListener('click',show);
+})();
+</script>
+<style id="wenqing">
+/* ===== 文青風：只改外觀，內容與功能不變 ===== */
+:root{--paper:#f3efe6;--paper2:#e7e0d0;--ink:#3a3631;--ink2:#7a746b;--green:#5f7568;--deep:#475a4e;--mustard:#c9a66b;--red:#a8665a;--sea:#9fb5b8;--pink:#e3c7c0;--blue:#a9bcc4;--kraft:#cdb89a;--cream:#fbf8f1;--serif:"Noto Serif TC","LXGW WenKai TC",serif;--en:"Cormorant Garamond","Noto Serif TC",serif}
+::selection{background:rgba(95,117,104,.25)}
+body{line-height:2;letter-spacing:.05em}
+body::before{content:"";position:fixed;inset:9px;border:1px solid rgba(58,54,49,.16);pointer-events:none;z-index:80}
+h1,h2,h3,.vtitle,.brand,.menu b{font-family:var(--serif);font-weight:400}
+.brand{font-weight:500}
+.sec-title span,.brand small,.hero-text h1 small,.br small,.vtitle small,.ph-head small,.place-card .en,.mw small{font-family:var(--en);font-style:italic;font-weight:400;letter-spacing:.14em}
+.sec-title{display:block;margin-bottom:38px}.sec-title h2{display:block;font-size:28px;letter-spacing:.3em}.sec-title span{font-size:19px}
+.sec-title::after{content:"";display:block;width:44px;border-top:1px solid var(--ink);margin-top:14px}
+.wrap{padding:90px 28px}
+header{background:rgba(243,239,230,.88);border-bottom:1px solid rgba(58,54,49,.15)}
+.burger,.drawer-close{border:1px solid var(--ink);background:transparent}
+.drawer{border-right:1px solid var(--ink)}
+.menu{border:1px solid rgba(58,54,49,.3);border-radius:2px}.menu li+li{border-top:1px solid rgba(58,54,49,.14)}
+.menu a:hover,.menu a.active{background:rgba(95,117,104,.12)}
+.envelope{filter:drop-shadow(0 12px 18px rgba(58,54,49,.15))}
+.letter-card{border-radius:2px;box-shadow:0 24px 60px rgba(58,54,49,.18)}
+.hero{border-bottom:1px solid rgba(58,54,49,.25)}
+.hero-art{filter:saturate(.58) sepia(.16) contrast(.94) brightness(1.03)}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(58,54,49,.14));pointer-events:none}
+.hero-text h1{font-weight:300;letter-spacing:.4em}.hero-text p{letter-spacing:.12em}
+.idea,.card,.about-box,.newsletter,.pintro{border:1px solid rgba(58,54,49,.22);border-radius:2px;box-shadow:none;background-color:var(--cream)}
+.card:hover,.br:hover{transform:none;box-shadow:0 16px 34px rgba(58,54,49,.1)}.card:hover{transform:translateY(-3px)}
+.card .pic{border-bottom:1px solid rgba(58,54,49,.22);filter:saturate(.5) sepia(.08)}
+.idea svg{filter:saturate(.6) sepia(.1)}.stem path{stroke:var(--green)}
+.tag{background:transparent;border:1px solid rgba(58,54,49,.3);border-radius:2px;letter-spacing:.12em}
+.btn{background:var(--ink);color:var(--cream);border:1px solid var(--ink);border-radius:0;box-shadow:none;font-weight:400;letter-spacing:.25em;padding:10px 26px}
+.btn.ghost{background:var(--cream);color:var(--ink)}
+.btn:hover{transform:none;box-shadow:none;background:var(--deep);border-color:var(--deep)}.btn.ghost:hover{background:var(--ink);color:var(--cream)}
+.filters button{border-radius:0;border:1px solid rgba(58,54,49,.35);background:transparent;letter-spacing:.15em}.filters button.on{background:var(--ink);color:var(--cream)}
+.newsletter input{border:0;border-bottom:1px solid var(--ink);border-radius:0;background:transparent;padding:10px 2px}
+@media(min-width:821px){.newsletter .l{border-right:1px solid rgba(58,54,49,.2)}}
+@media(max-width:820px){.newsletter .l{border-bottom:1px solid rgba(58,54,49,.2)}}
+#page-map{background-color:var(--green)}
+#island{fill:#f7f2e7}
+.map-svg{filter:saturate(.72)}.leader{opacity:.55}
+.plabel{font-family:var(--serif);letter-spacing:.12em}
+.vtitle{font-weight:300;letter-spacing:.2em}
+.map-hint span{border-radius:0;border-color:rgba(251,248,241,.6);letter-spacing:.3em}
+.place-card{border-radius:2px;box-shadow:0 20px 50px rgba(30,40,35,.25)}
+.placeholder{border:1px dashed rgba(58,54,49,.3);border-radius:2px}
+.fi img,.fi .placeholder{border-radius:2px}
+.fi img{padding:8px;background:#fffdf8;border:1px solid rgba(58,54,49,.15);box-shadow:0 10px 26px rgba(58,54,49,.1);filter:sepia(.12) saturate(.85)}
+footer{border-top:1px solid rgba(58,54,49,.2);letter-spacing:.15em}
+.brand{line-height:1.5}
+</style>
+</body>
+</html>
