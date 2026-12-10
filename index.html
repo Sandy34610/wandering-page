@@ -928,11 +928,16 @@ $('#ltSend').onclick=async()=>{
  if(Date.now()-last<60000){msg('剛剛才寄過一封，請等一分鐘再寄下一封。');return}
  if(!LETTER_API){msg('（示範模式）信箱還沒接上，這封信不會被送出。');return}
  btn.disabled=true;msg('寄送中……');
+ let ok=null,why='';
  try{
-  await fetch(LETTER_API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({text,sign})});
+  const r=await fetch(LETTER_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({text,sign})});
+  const j=await r.json();ok=!!j.ok;why=j.error||'';
+ }catch(e){console.warn('寄信失敗：讀不到信箱的回應',e)}
+ if(ok===true){
   try{localStorage.setItem('ltLast',Date.now())}catch(e){}
   $('#ltText').value='';count();msg('信寄出了。審核之後，也許會在某次開場時被另一位旅人讀到。');
- }catch(e){msg('寄送失敗，請稍後再試一次。')}
+ }else if(ok===false){console.warn('信箱回報：',why);msg('信箱沒有收下這封信（'+(why||'原因不明')+'）。請稍後再試。')}
+ else msg('暫時連不上信箱，這封信可能沒有送出，內容還留在上面，請稍後再試。');
  btn.disabled=false};
 // 接手路由：#letters 顯示寄信頁
 function lt(){const on=location.hash==='#letters';
@@ -941,30 +946,31 @@ function lt(){const on=location.hash==='#letters';
 addEventListener('hashchange',lt);lt();
 
 /* ===== 開場動畫：隨機抽一封信 ===== */
-let pool=[];
+let pool=[],state=LETTER_API?'loading':'ok',why='',shown=false;
 const slot=document.createElement('div');slot.className='lt-slot';
 $('.letter-card').insertBefore(slot,$('#enterBtn').parentNode);
+function line(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;slot.appendChild(e);return e}
 function show(){
  const L=pool.length?pool[Math.floor(Math.random()*pool.length)]:null;
- slot.textContent='';
- const h=document.createElement('p');h.className='lt-h';slot.appendChild(h);
- const peek=$('.letter p');
+ slot.textContent='';shown=!!L;
  if(L){
-  h.textContent='今天抽到的一封信';
-  const q=document.createElement('blockquote');q.textContent=L.t;slot.appendChild(q);
-  const s=document.createElement('p');s.className='lt-s';s.textContent='— '+(L.s||'一位旅人');slot.appendChild(s);
-  peek.textContent=L.t.length>26?L.t.slice(0,26)+'⋯⋯':L.t;
- }else{
-  h.textContent='信箱還是空的';
-  const a=document.createElement('a');a.href='#letters';a.textContent='成為第一位寄信的人 →';
-  a.onclick=()=>closeIntro();slot.appendChild(a);
- }}
+  line('p','lt-h','今天抽到的一封信');line('blockquote','',L.t);line('p','lt-s','— '+(L.s||'一位旅人'));
+  const peek=$('.letter p');peek.textContent=L.t.length>26?L.t.slice(0,26)+'⋯⋯':L.t;
+ }else if(state==='loading'){line('p','lt-h','信件正在路上……')
+ }else if(state==='fail'){line('p','lt-h','信箱暫時打不開');line('p','lt-s','重新整理頁面再試一次'+(why?'（'+why+'）':''))
+ }else{line('p','lt-h','信箱還是空的');const a=line('a','','成為第一位寄信的人 →');a.href='#letters';a.onclick=()=>closeIntro()}}
 async function load(){
- if(!LETTER_API){pool=DEMO}
- else{try{const c=new AbortController();const t=setTimeout(()=>c.abort(),5000);
-  const j=await(await fetch(LETTER_API,{signal:c.signal})).json();clearTimeout(t);
-  pool=(j.letters||[]).filter(x=>x&&typeof x.t==='string'&&x.t).slice(0,50)}catch(e){pool=[]}}
- show()}
+ if(!LETTER_API){pool=DEMO;show();return}
+ try{const c=JSON.parse(localStorage.getItem('ltCache')||'[]');if(Array.isArray(c)&&c.length){pool=c;state='ok'}}catch(e){}
+ show();
+ const ac=new AbortController(),t=setTimeout(()=>ac.abort(),20000);   // Apps Script 冷啟動可能要好幾秒
+ try{
+  const j=await(await fetch(LETTER_API,{signal:ac.signal})).json();
+  if(j.error)throw new Error(j.error);
+  pool=(j.letters||[]).filter(x=>x&&typeof x.t==='string'&&x.t).slice(0,50);state='ok';why='';
+  try{localStorage.setItem('ltCache',JSON.stringify(pool))}catch(e){}
+ }catch(e){console.warn('讀取來信失敗',e);if(!pool.length){state='fail';why=e.name==='AbortError'?'等太久了':String(e.message||e).slice(0,60)}}
+ clearTimeout(t);if(!shown)show()}
 load();
 $('#replayIntro').addEventListener('click',show);
 })();
