@@ -376,11 +376,11 @@ footer button{background:none;border:none;text-decoration:underline;color:var(--
     <button class="drawer-close" id="drawerClose" aria-label="關閉">×</button>
   </div>
   <ul class="menu">
-    <li><a href="#home" data-page="home"><b><i>01.</i>首頁｜Home</b><p>品牌理念、最新地方故事、最新一期電子報。</p></a></li>
-    <li><a href="#map" data-page="map"><b><i>02.</i>地方地圖｜Explore Taiwan</b><p>以台灣地圖呈現走訪過的地方，點選縣市就能閱讀當地故事。</p></a></li>
-    <li><a href="#stories" data-page="stories"><b><i>03.</i>故事資料庫｜Stories</b><p>依照人物、地方、產業、文化等分類瀏覽文章。</p></a></li>
-    <li><a href="#flow" data-page="flow"><b><i>04.</i>思想流浪｜Thought Wandering</b><p>書與讀者的思想，一起在路上流浪。</p></a></li>
-    <li><a href="#about" data-page="about"><b><i>05.</i>關於我們｜About</b><p>流浪書屋的理念、行動紀錄、合作方式與支持計畫。</p></a></li>
+    <li><a href="#home" data-page="home"><b><i>01.</i>首頁｜Home</b><p>關於閱讀、地方與流浪的想像，從這裡開始。</p></a></li>
+    <li><a href="#map" data-page="map"><b><i>02.</i>地方地圖｜Explore Taiwan</b><p>沿著書的足跡，走進台灣不同的角落。</p></a></li>
+    <li><a href="#stories" data-page="stories"><b><i>03.</i>故事資料庫｜Stories</b><p>收藏土地上的人、事、物，以及那些值得被記住的故事。</p></a></li>
+    <li><a href="#flow" data-page="flow"><b><i>04.</i>思想流浪｜Thought Wandering</b><p>透過閱讀開啟不同視角，讓思想在人與人之間流動。</p></a></li>
+    <li><a href="#about" data-page="about"><b><i>05.</i>關於我們｜About</b><p>一場社會教育的實踐，以及我們正在走的路。</p></a></li>
   </ul>
   <p class="drawer-foot">📮 wanderingbookstore@gmail.com<br>Instagram</p>
 </nav>
@@ -571,7 +571,7 @@ footer button{background:none;border:none;text-decoration:underline;color:var(--
   <div class="wrap">
     <div class="sec-title"><h2>關於我們</h2><span>About</span></div>
     <div class="about-grid">
-      <div class="about-box"><h3>流浪書屋的理念</h3><p>我們希望帶著書走進不同的鄉鎮與角落，讓閱讀自然地融入日常生活。<br>透過書中的文字與不同觀點，重新思考、理解生活中的人事物，也看見更多不同的可能。<br>並藉由地方故事的記錄與思想的交流，讓書成為連結人與人、土地與生活的媒介。</p></div>
+      <div class="about-box"><h3>流浪書屋的理念</h3><p>我們希望帶著書走進不同的鄉鎮與角落，讓閱讀自然地融入日常生活。透過書中的文字與不同觀點，重新思考、理解生活中的人事物，也看見更多不同的可能。<br>並藉由地方故事的記錄與思想的交流，讓書成為連結人與人、土地與生活的媒介。</p></div>
       <div class="about-box"><h3>行動紀錄</h3>
         <ul class="timeline">
           <li>2027. （第一站）</li>
@@ -936,11 +936,11 @@ document.head.appendChild(css);
 
 /* ===== 選單 + 寄信頁 ===== */
 const li=document.createElement('li');
-li.innerHTML='<a href="#letters" data-page="letters"><b><i>06.</i>寄一封信｜Write a Letter</b><p>匿名寫一封信，也許會在某次開場時，被另一位旅人讀到。</p></a>';
+li.innerHTML='<a href="#letters" data-page="letters"><b><i>06.</i>寄一封信｜Write a Letter</b><p>寫下此刻的想法，讓信在未來與某個人相遇。</p></a>';
 $('.menu').appendChild(li);
 const pg=document.createElement('section');pg.className='page';pg.id='page-letters';
 pg.innerHTML=`<div class="wrap" style="max-width:760px"><div class="sec-title"><h2>寄一封信</h2><span>Write a Letter</span></div>
-<p class="lt-lead">寫給下一位陌生的旅人，不用留下名字。信件經過審核後，才可能出現在網站開場的「地方來信」裡。</p>
+<p class="lt-lead">寫信給下一位陌生的旅人，以匿名方式進行。</p>
 <div class="lt-form">
 <label class="sr" for="ltText">信的內容</label><textarea id="ltText" maxlength="${MAX}" placeholder="親愛的旅人："></textarea>
 <div class="lt-count" id="ltCount">0 / ${MAX}</div>
