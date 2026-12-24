@@ -355,7 +355,7 @@ footer button{background:none;border:none;text-decoration:underline;color:var(--
     <svg class="mini-stamp" viewBox="0 0 120 120"><use href="#postmark-round"/></svg>
     <h2>地方來信</h2>
     <p>親愛的旅人：</p>
-    <p>一間會移動的書屋，載著書與思想開過山脈與海岸</p>
+    <p>一間會移動的書屋，載著書與思想開過山脈與海岸，</p>
     <p>這裡收藏的，是島嶼上的人們寄來的信。</p>
     <p class="sign">拾頁｜Wandering Bookstore　敬上</p>
     <p style="text-align:center;margin-top:24px"><button class="btn" id="enterBtn">展信，走進拾頁 →</button></p>
@@ -382,7 +382,7 @@ footer button{background:none;border:none;text-decoration:underline;color:var(--
     <li><a href="#relay" data-page="relay"><b><i>04.</i>思想接力｜Thought Relay</b><p>分享經同意公開的思想卡內容，讓不同讀者的觀點彼此交流。</p></a></li>
     <li><a href="#about" data-page="about"><b><i>05.</i>關於我們｜About</b><p>流浪書屋的理念、行動紀錄、合作方式與支持計畫。</p></a></li>
   </ul>
-  <p class="drawer-foot">📮 hello@wandering-bookstore.tw（示意）<br>Instagram ／ Facebook（之後放連結）</p>
+  <p class="drawer-foot">📮 wanderingbookstore@gmail.com<br>Instagram</p>
 </nav>
 
 <main>
@@ -578,7 +578,7 @@ footer button{background:none;border:none;text-decoration:underline;color:var(--
   <div class="wrap">
     <div class="sec-title"><h2>關於我們</h2><span>About</span></div>
     <div class="about-grid">
-      <div class="about-box"><h3>流浪書屋的理念</h3><p>我們希望帶著書走進不同的鄉鎮與角落，讓閱讀自然地融入日常生活。<br>透過書中的文字與不同觀點，重新思考、理解生活中的人事物，也看見更多不同的可能。<br>藉由地方故事的記錄與思想的交流，讓書成為連結人與人、土地與生活的媒介。</p></div>
+      <div class="about-box"><h3>流浪書屋的理念</h3><p>我們希望帶著書走進不同的鄉鎮與角落，讓閱讀自然地融入日常生活。<br>透過書中的文字與不同觀點，重新思考、理解生活中的人事物，也看見更多不同的可能。<br>1並藉由地方故事的記錄與思想的交流，讓書成為連結人與人、土地與生活的媒介。</p></div>
       <div class="about-box"><h3>行動紀錄</h3>
         <ul class="timeline">
           <li>2027. （第一站）</li>
@@ -945,9 +945,7 @@ addEventListener('hashchange',st);st();
 const LETTER_API='';
 // 示範模式（或信箱還沒有信）時，開場會用這幾封示意信
 const DEMO=[
- {t:'（示意信件）今天走了很遠的路，才發現原來書也會旅行。希望拿到這本書的你，也有一段好天氣。',s:'一位旅人'},
  {t:'（示意信件）不知道你是誰，但謝謝你把這一頁留給我。',s:'路過的人'},
- {t:'（示意信件）如果今天有點累，就先把書放在膝蓋上，慢慢翻就好。',s:'一位旅人'}];
 const MAX=300,$=s=>document.querySelector(s);
 
 /* ===== 樣式 ===== */
